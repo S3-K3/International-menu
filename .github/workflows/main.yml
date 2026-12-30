@@ -8,9 +8,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          channelId: live
-          projectId: international-menu
+      - name: Write service account key
+        run: echo "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/key.json"
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Deploy to Firebase Hosting
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/key.json"
+          npx -y firebase-tools@latest deploy --only hosting --project international-menu --non-interactive 2>&1 | tee deploy.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" != "0" ]; then
+            tail -c 1200 deploy.log | python3 -c "import sys; s = sys.stdin.read().replace('%', '%25').replace(chr(13), '%0D').replace(chr(10), '%0A'); print('::error::DEPLOYLOG ' + s)"
+            exit 1
+          fi
