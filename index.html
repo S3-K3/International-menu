@@ -167,6 +167,18 @@
       .ctl-btn.theme-toggle{min-width:44px; width:44px; padding:0; border-radius:50%;}
       .ctl-btn.veg-toggle{min-width:44px; width:44px; height:44px; min-height:44px; aspect-ratio:1/1; padding:0; border-radius:50%; color:var(--green);}
       .ctl-btn.veg-toggle.on{background:var(--green); border-color:var(--green); color:#ffffff;}
+      .ctl-btn.filter-btn{position:relative; gap:7px; padding:0 16px;}
+      .ctl-btn.filter-btn svg{width:19px; height:19px; display:block;}
+      .ctl-btn.filter-btn.on{color:#3ea6ff; border-color:#3ea6ff;}
+      .ctl-btn.filter-btn.on svg path{fill:#3ea6ff;}
+      .filter-dot{display:none; position:absolute; top:4px; right:6px; width:9px; height:9px; border-radius:50%; background:#3ea6ff;}
+      .filter-pop{position:fixed; z-index:60; min-width:212px; background:var(--surface); color:var(--ink); border:1.5px solid var(--line); border-radius:16px; padding:10px; box-shadow:0 14px 34px rgba(0,0,0,.35); opacity:0; transform:scale(.8); pointer-events:none; transition:opacity .16s ease, transform .16s ease;}
+      .filter-pop.open{opacity:1; transform:scale(1); pointer-events:auto;}
+      .filter-pop-head{display:flex; align-items:center; justify-content:space-between; font-weight:800; font-size:calc(15px * var(--fs)); padding:2px 4px 8px;}
+      .filter-pop-x{background:none; border:none; color:var(--muted); font-size:15px; min-width:32px; min-height:32px; cursor:pointer;}
+      .filter-row{display:flex; align-items:center; gap:10px; width:100%; background:none; border:none; color:var(--ink); font-size:calc(15px * var(--fs)); font-weight:600; padding:9px 4px; text-align:left; cursor:pointer;}
+      .filter-box{display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:6px; border:1.5px solid var(--line); color:transparent; font-size:14px; flex:none;}
+      .filter-row.on .filter-box{background:var(--green); border-color:var(--green); color:#ffffff;}
       .ctl-btn.back-nav{display:none;}
       html[data-theme="dark"] .ctl-btn.theme-toggle{color:var(--gold); border-color:var(--gold-line);}
       .ctl-btn:disabled{opacity:.35; cursor:default;}
@@ -439,7 +451,7 @@
         *{transition:none !important;}
       }
           .hot{ color:#e5484d; font-weight:700; }
-      .cat-jump{ font:inherit; font-size:.92em; color:inherit; background:transparent; border:1px solid var(--line); border-radius:999px; padding:7px 8px; max-width:150px; }
+      .cat-jump{ font:inherit; font-size:.86em; color:inherit; background:transparent; border:1px solid var(--line); border-radius:999px; padding:6px 8px; max-width:118px; }
       .cat-jump option{ color:#111; }
       #lang-search{ width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:transparent; color:inherit; margin:8px 0; }
       .lang-list{ max-height:52vh; overflow:auto; display:flex; flex-direction:column; }
@@ -477,7 +489,7 @@
           <div class="topbar-controls">
             <div class="display-controls">
             <button class="ctl-btn back-nav" id="menu-back" type="button" aria-label="Back to language selection">←</button>
-            <button class="ctl-btn theme-toggle" type="button" aria-label="Switch dark or light mode"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 13.8A8.7 8.7 0 1 1 10.2 3.8a7 7 0 0 0 10 10z" fill="currentColor"/></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></g></svg></button><button class="ctl-btn veg-toggle" id="veg-toggle" type="button" aria-label="Vegetarian dishes only" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 18.5C5.5 10 12.5 4.5 20 4.5c0 7.5-5 14-13.5 14M5.5 18.5c2.8-5.8 6.8-9.3 11-11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button><button class="ctl-btn veg-toggle" id="vegan-toggle" type="button" aria-label="Vegan dishes only" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7M12 14c0-4.5-3-7-8-7 0 5 3 7.5 8 7M12 12c.5-4 3-6 7.5-6 0 4.5-2.5 7-7.5 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button><select class="cat-jump" id="cat-jump" aria-label="Jump to category"></select>
+            <button class="ctl-btn theme-toggle" type="button" aria-label="Switch dark or light mode"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 13.8A8.7 8.7 0 1 1 10.2 3.8a7 7 0 0 0 10 10z" fill="currentColor"/></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></g></svg></button><button class="ctl-btn filter-btn" id="filter-btn" type="button" aria-label="Filter" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.2V19l-3.6-2v-4.8L4 5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><span id="filter-btn-text">Filter</span><span class="filter-dot" id="filter-dot"></span></button><select class="cat-jump" id="cat-jump" aria-label="Jump to category"></select>
             <button class="ctl-btn fs-down" type="button" aria-label="Smaller text">A−</button>
             <button class="ctl-btn fs-up" type="button" aria-label="Larger text">A+</button>
           </div>
@@ -1739,21 +1751,77 @@ var CATSUPP = {tr:{kebap:"Etli Kebap", durum:"Etli D\u00fcr\u00fcm", beilagen:"Y
         wrap.appendChild(sb);
       }
       var vegOnly = false;
-      $("veg-toggle").addEventListener("click", function(){
-        vegOnly = !vegOnly;
-        if (vegOnly && veganOnly){ veganOnly = false; $("vegan-toggle").classList.remove("on"); $("vegan-toggle").setAttribute("aria-pressed", "false"); }
-        this.classList.toggle("on", vegOnly);
-        this.setAttribute("aria-pressed", vegOnly ? "true" : "false");
-        renderMenu();
-      });
       var veganOnly = false;
-      $("vegan-toggle").addEventListener("click", function(){
-        veganOnly = !veganOnly;
-        if (veganOnly && vegOnly){ vegOnly = false; $("veg-toggle").classList.remove("on"); $("veg-toggle").setAttribute("aria-pressed", "false"); }
-        this.classList.toggle("on", veganOnly);
-        this.setAttribute("aria-pressed", veganOnly ? "true" : "false");
-        renderMenu();
+      var halalOnly = false;
+      if (UI.de && !UI.de.filterWord) UI.de.filterWord = "Filter";
+      if (UI.en && !UI.en.filterWord) UI.en.filterWord = "Filter";
+      if (UI.de && UI.de.tags && !UI.de.tags.halal) UI.de.tags.halal = "Halal";
+      if (UI.en && UI.en.tags && !UI.en.tags.halal) UI.en.tags.halal = "Halal";
+      function filterWord(){ return ui().filterWord || "Filter"; }
+      function filterTag(k){ var t = ui().tags || {}; return t[k] || (UI.en.tags && UI.en.tags[k]) || k; }
+      function anyFilter(){ return vegOnly || veganOnly || halalOnly; }
+      function syncFilterBtn(){
+        var b = $("filter-btn"); if (!b) return;
+        b.classList.toggle("on", anyFilter());
+        $("filter-btn-text").textContent = filterWord();
+        var d = $("filter-dot"); if (d) d.style.display = anyFilter() ? "block" : "none";
+      }
+      var filterPop = null;
+      function closeFilterPop(){ if (filterPop){ filterPop.classList.remove("open"); var b = $("filter-btn"); if (b) b.setAttribute("aria-expanded", "false"); } }
+      function buildFilterPop(){
+        filterPop = document.createElement("div");
+        filterPop.className = "filter-pop"; filterPop.id = "filter-pop";
+        var head = document.createElement("div"); head.className = "filter-pop-head";
+        var ttl = document.createElement("span"); ttl.id = "filter-pop-title"; head.appendChild(ttl);
+        var x = document.createElement("button"); x.type = "button"; x.className = "filter-pop-x"; x.textContent = "\u2715"; x.setAttribute("aria-label", "Close");
+        x.addEventListener("click", closeFilterPop);
+        head.appendChild(x); filterPop.appendChild(head);
+        [["veg", "vegetarian"], ["vegan", "vegan"], ["halal", "halal"]].forEach(function(pair){
+          var row = document.createElement("button"); row.type = "button"; row.className = "filter-row"; row.setAttribute("data-f", pair[0]);
+          var box = document.createElement("span"); box.className = "filter-box"; box.textContent = "\u2713";
+          var lab = document.createElement("span"); lab.className = "filter-row-label";
+          row.appendChild(box); row.appendChild(lab);
+          row.addEventListener("click", function(){
+            if (pair[0] === "veg") vegOnly = !vegOnly;
+            if (pair[0] === "vegan") veganOnly = !veganOnly;
+            if (pair[0] === "halal") halalOnly = !halalOnly;
+            paintFilterPop(); syncFilterBtn(); renderMenu();
+          });
+          filterPop.appendChild(row);
+        });
+        document.body.appendChild(filterPop);
+        document.addEventListener("click", function(ev){
+          if (filterPop && filterPop.classList.contains("open") && !filterPop.contains(ev.target) && !$("filter-btn").contains(ev.target)) closeFilterPop();
+        });
+      }
+      function paintFilterPop(){
+        if (!filterPop) return;
+        $("filter-pop-title").textContent = filterWord();
+        var rows = filterPop.querySelectorAll(".filter-row");
+        for (var i = 0; i < rows.length; i++){
+          var f = rows[i].getAttribute("data-f");
+          var on = (f === "veg" && vegOnly) || (f === "vegan" && veganOnly) || (f === "halal" && halalOnly);
+          rows[i].classList.toggle("on", on);
+          rows[i].querySelector(".filter-row-label").textContent = filterTag(f === "veg" ? "vegetarian" : f);
+        }
+      }
+      function openFilterPop(){
+        if (!filterPop) buildFilterPop();
+        paintFilterPop();
+        var btn = $("filter-btn"); var r = btn.getBoundingClientRect();
+        filterPop.style.visibility = "hidden"; filterPop.classList.add("open");
+        var w = filterPop.offsetWidth;
+        var left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+        filterPop.style.left = left + "px";
+        filterPop.style.top = (r.bottom + 8) + "px";
+        filterPop.style.transformOrigin = Math.max(0, (r.left + r.width / 2) - left) + "px 0px";
+        filterPop.style.visibility = "";
+        btn.setAttribute("aria-expanded", "true");
+      }
+      $("filter-btn").addEventListener("click", function(){
+        if (filterPop && filterPop.classList.contains("open")) closeFilterPop(); else openFilterPop();
       });
+      syncFilterBtn();
       $("cat-jump").addEventListener("change", function(){
         var el = $("cat-" + this.value);
         if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1859,7 +1927,7 @@ var CATSUPP = {tr:{kebap:"Etli Kebap", durum:"Etli D\u00fcr\u00fcm", beilagen:"Y
         $("open-selection-label").textContent = u.selBtn;
         var body = $("menu-body"); body.innerHTML = "";
         CATS.forEach(function(c){
-          var list = DISHES.filter(function(d){ return d.cat===c && matchQ(d) && (!veganOnly || d.tags.indexOf("vegan")>=0 || d.canVegan) && (!vegOnly || d.tags.indexOf("vegetarian")>=0 || d.tags.indexOf("vegan")>=0); });
+          var list = DISHES.filter(function(d){ return d.cat===c && matchQ(d) && (!veganOnly || d.tags.indexOf("vegan")>=0 || d.canVegan) && (!vegOnly || d.tags.indexOf("vegetarian")>=0 || d.tags.indexOf("vegan")>=0) && (!halalOnly || d.id!=="bosna"); });
           if (!list.length) return;
           var h = document.createElement("div");
           h.className = "cat-title"; h.id = "cat-"+c;
