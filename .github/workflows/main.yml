@@ -41,12 +41,29 @@ jobs:
                       in_str = True
           d = json.loads("".join(out))
           open(os.path.join(os.environ["RUNNER_TEMP"], "key.json"), "w").write(json.dumps(d))
-          info = "project=" + str(d.get("project_id")) + " email=" + str(d.get("client_email")) + " keyid=" + str(d.get("private_key_id"))
-          esc = info.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-          print("::error::KEYINFO " + esc)
+          print("KEY REPAIRED, project:", d.get("project_id"))
           PYEOF
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Compare public key with Google
+        run: |
+          python3 - << "PYEOF"
+          import json, os, subprocess, urllib.request, urllib.parse
+          d = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "key.json")))
+          open("/tmp/k.pem", "w").write(d["private_key"])
+          mine = subprocess.run(["openssl", "pkey", "-in", "/tmp/k.pem", "-pubout", "-outform", "DER"], capture_output=True).stdout
+          url = "https://www.googleapis.com/service_accounts/v1/metadata/x509/" + urllib.parse.quote(d["client_email"])
+          certs = json.load(urllib.request.urlopen(url, timeout=30))
+          kid = d["private_key_id"]
+          res = "kid_present=" + str(kid in certs)
+          if kid in certs:
+              open("/tmp/cert.pem", "w").write(certs[kid])
+              pub = subprocess.run(["openssl", "x509", "-in", "/tmp/cert.pem", "-pubkey", "-noout"], capture_output=True).stdout
+              theirs = subprocess.run(["openssl", "pkey", "-pubin", "-outform", "DER"], input=pub, capture_output=True).stdout
+              res += " pubkey_match=" + str(mine == theirs)
+          esc = res.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print("::error::PUBKEY " + esc)
+          PYEOF
       - name: Deploy to Firebase Hosting
         run: |
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/key.json"
