@@ -45,6 +45,32 @@ jobs:
           PYEOF
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Test key against Google
+        run: |
+          python3 - << "PYEOF"
+          import base64, json, os, subprocess, time, urllib.request, urllib.error
+          d = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "key.json")))
+          open("/tmp/k.pem", "w").write(d["private_key"])
+          def b64(b):
+              return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+          now = int(time.time())
+          head = b64(json.dumps({"alg": "RS256", "typ": "JWT"}).encode())
+          claim = b64(json.dumps({"iss": d["client_email"], "scope": "https://www.googleapis.com/auth/cloud-platform", "aud": "https://oauth2.googleapis.com/token", "iat": now, "exp": now + 3600}).encode())
+          msg = (head + "." + claim).encode()
+          open("/tmp/msg.txt", "wb").write(msg)
+          sig = subprocess.run(["openssl", "dgst", "-sha256", "-sign", "/tmp/k.pem"], stdin=open("/tmp/msg.txt", "rb"), capture_output=True).stdout
+          jwt = head + "." + claim + "." + b64(sig)
+          data = ("grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=" + jwt).encode()
+          try:
+              r = urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=data), timeout=30)
+              verdict = "status=" + str(r.status) + " TOKEN_OK"
+          except urllib.error.HTTPError as e:
+              verdict = "status=" + str(e.code) + " " + e.read().decode()[:250]
+          except Exception as e:
+              verdict = "EXC " + type(e).__name__ + " " + str(e)[:150]
+          esc = verdict.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print("::error::AUTHTEST " + esc)
+          PYEOF
       - name: Deploy to Firebase Hosting
         run: |
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/key.json"
