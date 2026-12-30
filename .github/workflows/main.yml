@@ -8,31 +8,43 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Write service account key
-        run: echo "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/key.json"
+      - name: Write and repair key file
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/key-raw.txt"
+          python3 - << "PYEOF"
+          import json, os
+          raw = open(os.path.join(os.environ["RUNNER_TEMP"], "key-raw.txt"), encoding="utf8").read()
+          out = []
+          in_str = False
+          esc = False
+          for ch in raw:
+              if in_str:
+                  if esc:
+                      out.append(ch); esc = False
+                  elif ch == "\\":
+                      out.append(ch); esc = True
+                  elif ch == '"':
+                      out.append(ch); in_str = False
+                  elif ch == "\n":
+                      out.append("\\n")
+                  elif ch == "\r":
+                      out.append("\\r")
+                  elif ch == "\t":
+                      out.append("\\t")
+                  elif ord(ch) < 0x20:
+                      out.append("\\u%04x" % ord(ch))
+                  else:
+                      out.append(ch)
+              else:
+                  out.append(ch)
+                  if ch == '"':
+                      in_str = True
+          d = json.loads("".join(out))
+          open(os.path.join(os.environ["RUNNER_TEMP"], "key.json"), "w").write(json.dumps(d))
+          print("KEY REPAIRED, project:", d.get("project_id"))
+          PYEOF
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-      - name: Check key file
-        run: |
-          python3 - << "PYEOF"
-          import json, os, subprocess, sys
-          p = os.path.join(os.environ["RUNNER_TEMP"], "key.json")
-          raw = open(p, "rb").read()
-          verdict = "len=" + str(len(raw))
-          try:
-              d = json.loads(raw)
-              need = ["type", "project_id", "private_key", "client_email"]
-              missing = [k for k in need if k not in d]
-              verdict += " json=OK project=" + str(d.get("project_id")) + " missing=" + str(missing)
-              if not missing:
-                  open("/tmp/k.pem", "w").write(d["private_key"])
-                  r = subprocess.run(["openssl", "pkey", "-in", "/tmp/k.pem", "-noout"], capture_output=True, text=True)
-                  verdict += " pem=" + ("OK" if r.returncode == 0 else "BROKEN")
-          except Exception as e:
-              verdict += " json=BROKEN " + type(e).__name__ + " " + str(e)[:80]
-          esc = verdict.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-          print("::error::KEYCHECK " + esc)
-          PYEOF
       - name: Deploy to Firebase Hosting
         run: |
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/key.json"
