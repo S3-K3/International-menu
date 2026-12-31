@@ -1998,7 +1998,7 @@ var CATSUPP = {tr:{kebap:"Etli Kebap", durum:"Etli D\u00fcr\u00fcm", beilagen:"Y
         $("open-selection-label").textContent = u.selBtn;
         var body = $("menu-body"); body.innerHTML = "";
         CATS.forEach(function(c){
-          var list = DISHES.filter(function(d){ return d.cat===c && matchQ(d) && (!veganOnly || d.tags.indexOf("vegan")>=0 || d.canVegan) && (!vegOnly || d.tags.indexOf("vegetarian")>=0 || d.tags.indexOf("vegan")>=0) && (!halalOnly || d.id!=="bosna"); });
+          var list = DISHES.filter(function(d){ return d.cat===c && matchQ(d) && (!veganOnly || d.tags.indexOf("vegan")>=0 || d.canVegan) && (!vegOnly || d.tags.indexOf("vegetarian")>=0 || d.tags.indexOf("vegan")>=0) && (!halalOnly || ["bosna","cardinale","capricciosa","diavolo","funghi","tonno","hawaii","hauspizza","kebappizza","pizza-dueruem"].indexOf(d.id)<0); });
           if (!list.length) return;
           var h = document.createElement("div");
           h.className = "cat-title"; h.id = "cat-"+c;
@@ -2016,7 +2016,7 @@ var CATSUPP = {tr:{kebap:"Etli Kebap", durum:"Etli D\u00fcr\u00fcm", beilagen:"Y
             var tags = d.tags.map(function(t){
               return '<span class="tag'+(t==="vegetarian"||t==="vegan"||t==="veganOption"?" veg":t==="spicy"?" spicy":"")+'">'+(u.tags[t] || UI.en.tags[t] || t)+"</span>";
             }).join(" ");
-            if(d.id!=="bosna"){ tags = tags ? tags + ' <span class="tag halal">HALAL</span>' : '<span class="tag halal">HALAL</span>'; }
+            if(["bosna","cardinale","capricciosa","diavolo","funghi","tonno","hawaii","hauspizza","kebappizza","pizza-dueruem"].indexOf(d.id)<0){ tags = tags ? tags + ' <span class="tag halal">HALAL</span>' : '<span class="tag halal">HALAL</span>'; }
             var inSel = selQty(d.id);
             row.innerHTML =
               '<div class="info"><div class="names">'+nameHTML(d, lang)+'</div>' +
