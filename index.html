@@ -304,9 +304,9 @@
         padding:3px 8px; border-radius:999px; background:var(--accent-soft); color:var(--accent-deep);
       }
       html[data-theme="dark"] .tag{color:var(--accent);}
-      .tag.veg{background:var(--green-soft); color:var(--green);}
+      .tag.veg{background:#388e3c; color:#fff;} .tag.vegan{background:#145032; color:#fff;}
       .tag.spicy{background:#e5484d; color:#fff;}
-.tag.halal{background:#0a0a0a; color:#fff;}
+.tag.halal{background:#186e78; color:#fff;}
       .add-btn{
         width:44px; height:44px; flex:0 0 44px; border-radius:50%; border:none; background:var(--accent);
         color:var(--accent-ink); font-size:calc(24px * var(--fs)); font-weight:600; line-height:1; display:flex; align-items:center; justify-content:center;
@@ -2014,7 +2014,7 @@ var CATSUPP = {tr:{kebap:"Etli Kebap", durum:"Etli D\u00fcr\u00fcm", beilagen:"Y
           list.forEach(function(d){
             var row = document.createElement("div"); row.className = "dish";
             var tags = d.tags.map(function(t){
-              return '<span class="tag'+(t==="vegetarian"||t==="vegan"||t==="veganOption"?" veg":t==="spicy"?" spicy":"")+'">'+(u.tags[t] || UI.en.tags[t] || t)+"</span>";
+              return '<span class="tag'+(t==="vegan"||t==="veganOption"?" vegan":t==="vegetarian"?" veg":t==="spicy"?" spicy":"")+'">'+(u.tags[t] || UI.en.tags[t] || t)+"</span>";
             }).join(" ");
             if(["bosna","cardinale","capricciosa","diavolo","funghi","tonno","hawaii","hauspizza","kebappizza","pizza-dueruem"].indexOf(d.id)<0){ tags = tags ? tags + ' <span class="tag halal">HALAL</span>' : '<span class="tag halal">HALAL</span>'; }
             var inSel = selQty(d.id);
