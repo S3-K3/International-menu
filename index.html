@@ -527,6 +527,7 @@
         </div>
         <div class="sel-body" id="sel-body"></div>
         <div class="sel-foot" id="sel-foot">
+          <button class="btn" id="sel-share" type="button">Share</button>
           <button class="waiter-btn" id="show-waiter">Show waiter</button>
           <button class="btn secondary" id="sel-tomenu">Back to menu</button>
           <button class="btn danger-ghost" id="sel-clear">Clear all</button>
@@ -638,14 +639,14 @@
       function isRTL(code){ var o = null; for (var i=0;i<LANGS.length;i++) if (LANGS[i].code===code) o = LANGS[i]; return !!(o && o.rtl); }
 
       var UI = {
-        de: { showMenu:"Speisekarte anzeigen", menuSub:"Speisekarte", mySel:"Meine Auswahl", selBtn:"Meine Auswahl", dishSearchPh:"Gericht suchen", noResults:"Kein Gericht gefunden",
+        de: { showMenu:"Speisekarte anzeigen", menuSub:"Speisekarte", mySel:"Meine Auswahl", selBtn:"Meine Auswahl", dishSearchPh:"Gericht suchen", shareBtn:"Teilen", shareHead:"Schau, was ich bei Radstädter Kebap bestelle:", noResults:"Kein Gericht gefunden",
           extras:"Extras", extrasHint:"Tippen zum Hinzufügen.", without:"Ohne", withoutHint:"Tippen, wenn eine Zutat weggelassen werden soll.",
           qty:"Menge", addToSel:"Zur Auswahl hinzufügen", cancel:"Abbrechen", added:"Zur Auswahl hinzugefügt",
           items:"Artikel", item:"Artikel", selEmpty:"Noch nichts ausgewählt", selEmptyHint:"Tippe auf + bei einem Gericht, um es hier zu sehen.",
           backToMenu:"Zur Speisekarte", clearAll:"Alles löschen", showWaiter:"Kellner zeigen", edit:"Ändern", remove:"Entfernen",
           cats:{ kebap:"Kebap mit Fleisch", durum:"D\u00fcr\u00fcm mit Fleisch", beilagen:"Beilagen", lassi:"Lassi", dessert:"Dessert" },
           tags:{ spicy:"Scharf", vegetarian:"Vegetarisch", vegan:"Vegan", popular:"Beliebt" } },
-        en: { showMenu:"Show menu", menuSub:"Menu", mySel:"My selection", selBtn:"My selection", dishSearchPh:"Search a dish", noResults:"No dish found",
+        en: { showMenu:"Show menu", menuSub:"Menu", mySel:"My selection", selBtn:"My selection", dishSearchPh:"Search a dish", shareBtn:"Share", shareHead:"Look what I order at Radstädter Kebap:", noResults:"No dish found",
           extras:"Extras", extrasHint:"Tap to add.", without:"Without", withoutHint:"Tap any ingredient that should be left out.",
           qty:"Quantity", addToSel:"Add to selection", cancel:"Cancel", added:"Added to your selection",
           items:"items", item:"item", selEmpty:"Nothing selected yet", selEmptyHint:"Tap + on a dish and it will appear here.",
@@ -2401,6 +2402,59 @@ var CATSUPP = {tr:{kebap:"Etli Kebap", durum:"Etli D\u00fcr\u00fcm", beilagen:"Y
         });
         return out;
       }
+      function fmtEUR(x){ return (Math.round(x*100)/100).toFixed(2).replace(".", ",") + " \u20ac"; }
+      function extraPriceFor(d, k){
+        if (k.indexOf("ing:") === 0) return 1;
+        if (k.indexOf("extraFalafel") === 0) return extraPrice(k);
+        if (d.upgrades){ for (var i=0;i<d.upgrades.length;i++) if (d.upgrades[i].key === k) return d.upgrades[i].price; }
+        return EXTRA[k] ? EXTRA[k].price : 0;
+      }
+      function itemPrice(item){
+        var d = dishById(item.dishId); if (!d) return 0;
+        var p = d.price;
+        if (item.choice && item.choice.boxVar) p = 12;
+        (item.extras || []).forEach(function(k){ p += extraPriceFor(d, k); });
+        if (item.choice){
+          if (item.choice.friesUp) p += 3.5;
+          if (item.choice.sauceChoice) p += 1;
+          if (item.choice.pool && d.saucePool){
+            var picks = item.choice.pool.split(",");
+            for (var i = d.saucePool.included; i < picks.length; i++){
+              var pk = picks[i]; var pd = dishById(pk);
+              p += pd ? pd.price : 1;
+            }
+          }
+        }
+        return p;
+      }
+      function shareText(){
+        var u = ui();
+        var lines = [ (u.shareHead || "Look what I order at Radstädter Kebap:") ];
+        var total = 0;
+        selection.forEach(function(item){
+          var d = dishById(item.dishId); if (!d) return;
+          var lp = itemPrice(item) * item.qty; total += lp;
+          var mods = [];
+          (item.extras || []).forEach(function(k){ mods.push(extraLabel(k, "de")); });
+          (item.without || []).forEach(function(k){ mods.push("ohne " + (ING[k] ? (ING[k].de || ING[k].en) : k)); });
+          if (item.choice) Object.keys(item.choice).forEach(function(ck){
+            if (ck === "pool"){ item.choice.pool.split(",").forEach(function(pk){ var pd = dishById(pk); mods.push(pd ? (pd.names.de || pd.names.en) : extraLabel(pk, "de")); }); }
+            else mods.push(choiceLabel(ck, item.choice[ck], "de"));
+          });
+          if (item.vegan) mods.push("Vegan");
+          lines.push(item.qty + "\u00d7 " + (d.names.de || d.names.en) + (mods.length ? " (" + mods.join(", ") + ")" : "") + " \u2014 " + fmtEUR(lp));
+        });
+        lines.push("Total: " + fmtEUR(total));
+        lines.push("https://international-menu.web.app");
+        return lines.join("\n");
+      }
+      function doShare(){
+        var text = shareText();
+        if (navigator.share){ navigator.share({ title: "Radst\u00e4dter Kebap", text: text }).catch(function(){}); }
+        else if (navigator.clipboard){ navigator.clipboard.writeText(text).then(function(){
+          var b = $("sel-share"); var old = b.textContent; b.textContent = "\u2713"; setTimeout(function(){ b.textContent = old; }, 1500);
+        }); }
+      }
       function renderSelection(){
         saveSel();
         var u = ui();
@@ -2410,6 +2464,7 @@ var CATSUPP = {tr:{kebap:"Etli Kebap", durum:"Etli D\u00fcr\u00fcm", beilagen:"Y
         $("sel-tomenu").textContent = u.backToMenu;
         $("sel-clear").textContent = u.clearAll;
         $("show-waiter").textContent = u.showWaiter;
+        $("sel-share").textContent = (u.shareBtn || "Share");
         var body = $("sel-body"); body.innerHTML = "";
         if (!selection.length){
           body.innerHTML = '<div class="sel-empty"><div class="big">'+u.selEmpty+'</div><div>'+u.selEmptyHint+"</div></div>";
@@ -2467,7 +2522,8 @@ var CATSUPP = {tr:{kebap:"Etli Kebap", durum:"Etli D\u00fcr\u00fcm", beilagen:"Y
           list.appendChild(div);
         });
       }
-      $("show-waiter").addEventListener("click", function(){ renderWaiter(); showScreen("screen-waiter"); });
+      $("show-waiter").addEventListener("click", function(){ renderWaiter();
+        $("sel-share").addEventListener("click", doShare); showScreen("screen-waiter"); });
       $("waiter-back").addEventListener("click", function(){ showScreen("screen-selection"); });
       $("waiter-done").addEventListener("click", function(){ showScreen("screen-menu"); });
 
