@@ -1,0 +1,29 @@
+# Radstädter Kebap — Indisches Restaurant
+
+> Interactive menu of Radstädter Kebap, an Indian restaurant and kebap house in Radstadt, Salzburg, Austria. The menu is available in 65 languages with extras, removals and heat levels per dish. Open daily 10:00–23:00. Slogan: Taste the Difference.
+
+## Menu
+
+The full interactive menu with all dishes, prices and options: https://international-menu.web.app
+
+Categories, in menu order:
+- Indian Starters: samosas, samosa chaat, chicken tikka, chicken popcorn
+- Chutneys & Sauces: mango chutney, mint chutney, tamarind chutney
+- Indian Mains: butter chicken, chilli chicken, mango chicken, chicken tikka masala, kadhai chicken, biryanis, shrimp curry and more
+- Vegetarian Indian: paneer dishes, daal makhani, chana masala, palak paneer
+- Nantacos: naan wraps with curry fillings, the house speciality
+- Bowls: rice bowls with falafel, chicken or kebap
+- Burgers: handmade patties from the Schladminger butcher shop, fries included
+- Pizza: stone-baked, 12 varieties
+- Kebap: chicken kebap, kebap box, kebap plate, Bosna
+- Dürüm: chicken dürüm and wraps
+- Sides: naan breads, fries, basmati rice, mixed salad, mix raita
+- Lassi: classic and mango lassi
+- Desserts: gulab jamun, chocolate cake, mango ice cream
+
+## Good to know
+
+- Most dishes are halal. Exceptions: the Bosna and most pizzas (Margherita, Vegetasia and Milano are halal or can be made halal).
+- Many dishes are vegetarian or vegan, or can be made so — meat can be swapped for paneer, biryanis can be ordered as vegetable biryani.
+- Heat levels can be chosen per dish, from mild to very spicy.
+- Guests can build their selection in the menu and show it to the waiter in English, or share it with prices via the share button.
